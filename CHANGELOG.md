@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-06
+
+### Changed
+
+- Bump cross-spawn from 7.0.6 to 7.1.2 (#27)
+- Bump the development group with 6 updates (#25)
+- Bump the development group with 4 updates (#23)
+- Bump the actions group across 1 directory with 6 updates (#17)
+- Bump the development group across 1 directory with 7 updates (#20)
+
 ## [2.1.1] - 2026-11-18
 
 ### Security
@@ -124,7 +134,8 @@ A rewrite, released on GitHub only. See "Upgrading from 1.x" in the README.
 
 First version, not published to npm.
 
-[Unreleased]: https://github.com/VectoDE/ID-Generator/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/VectoDE/ID-Generator/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/VectoDE/ID-Generator/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/VectoDE/ID-Generator/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/VectoDE/ID-Generator/compare/v2.0.3...v2.1.0
 [2.0.3]: https://github.com/VectoDE/ID-Generator/compare/v2.0.2...v2.0.3
