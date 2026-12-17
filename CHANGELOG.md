@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.5] - 2026-12-17
+
+### Changed
+
+- ci: stage branch cleanup workflow (owner activation) (#38)
+
 ## [2.1.4] - 2026-12-17
 
 ### Changed
@@ -146,7 +152,8 @@ A rewrite, released on GitHub only. See "Upgrading from 1.x" in the README.
 
 First version, not published to npm.
 
-[Unreleased]: https://github.com/VectoDE/ID-Generator/compare/v2.1.4...HEAD
+[Unreleased]: https://github.com/VectoDE/ID-Generator/compare/v2.1.5...HEAD
+[2.1.5]: https://github.com/VectoDE/ID-Generator/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/VectoDE/ID-Generator/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/VectoDE/ID-Generator/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/VectoDE/ID-Generator/compare/v2.1.1...v2.1.2
