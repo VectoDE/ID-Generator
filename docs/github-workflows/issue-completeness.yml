@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2024 Vecto <https://github.com/VectoDE>
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+name: Issue completeness guard
+# A closed issue must not contain unchecked tasks. If it does, reopen it
+# automatically so no unfinished work is silently dropped.
+on:
+  issues:
+    types: [closed]
+permissions:
+  issues: write
+jobs:
+  guard:
+    name: Reopen issues with unchecked tasks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const body = issue.body || '';
+            const unchecked = body.split('\n').filter(l => /^\s*- \[ \]/.test(l));
+            if (unchecked.length === 0) { core.info('No unchecked tasks.'); return; }
+            await github.rest.issues.update({owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number, state: 'open'});
+            await github.rest.issues.createComment({owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number,
+              body: 'Automatically reopened: this issue was closed with ' + unchecked.length + ' unchecked task(s). Complete and check every task before closing it again.\n\n' + unchecked.join('\n')});
