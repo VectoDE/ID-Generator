@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-17
+
 ### Changed
 
 - Remove the minimatch npm override; the lint tools now require minimatch ^11 themselves and the lockfile stays on 11.0.10 (#22).
@@ -138,7 +140,8 @@ A rewrite, released on GitHub only. See "Upgrading from 1.x" in the README.
 
 First version, not published to npm.
 
-[Unreleased]: https://github.com/VectoDE/ID-Generator/compare/v2.1.2...HEAD
+[Unreleased]: https://github.com/VectoDE/ID-Generator/compare/v2.1.3...HEAD
+[2.1.3]: https://github.com/VectoDE/ID-Generator/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/VectoDE/ID-Generator/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/VectoDE/ID-Generator/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/VectoDE/ID-Generator/compare/v2.0.3...v2.1.0
