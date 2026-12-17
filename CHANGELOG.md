@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Remove the minimatch npm override; the lint tools now require minimatch ^11 themselves and the lockfile stays on 11.0.10 (#22).
+
 ## [2.1.2] - 2026-12-06
 
 ### Changed
