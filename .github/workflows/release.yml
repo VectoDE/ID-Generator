@@ -227,6 +227,13 @@ jobs:
           BUNDLE: ${{ steps.attest.outputs.bundle-path }}
           TARBALL: ${{ steps.pack.outputs.tarball }}
         run: cp "$BUNDLE" "$RUNNER_TEMP/package/$TARBALL.intoto.jsonl"
+      # Check the attestation the way a user does: the tarball against the attestations stored with the repository.
+      # A wrong or missing attestation fails here instead of after the release.
+      - name: Verify the attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: gh attestation verify "$RUNNER_TEMP/package/$TARBALL" --repo "$GITHUB_REPOSITORY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
@@ -316,6 +323,19 @@ jobs:
             dist_tag=previous
           fi
           npm publish "$RUNNER_TEMP/package/$TARBALL" --provenance --access public --tag "$dist_tag"
+      # npm checks the registry signature and the provenance attestation of what was just published, so a wrong or
+      # missing provenance fails the release instead of a user's install.
+      - name: Verify the npm provenance
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          dir="$RUNNER_TEMP/verify-npm"
+          mkdir -p "$dir" && cd "$dir"
+          printf '{"name":"verify-npm","private":true}\n' > package.json
+          # The version is exact and comes from the release; the empty project has no lockfile to use, it only exists
+          # to check the provenance of the just published package.
+          npm install --ignore-scripts --no-audit --no-fund "@vectode/id-generator@$VERSION" # NOSONAR(githubactions:S8543)
+          npm audit signatures
 
   github-packages:
     name: Publish to GitHub Packages
