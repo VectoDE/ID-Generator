@@ -20,5 +20,5 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["src", "test", "bench", "scripts", "playground/src", "*.config.ts", "*.config.js"]
+  "include": ["src", "test", "examples", "bench", "scripts", "playground/src", "*.config.ts", "*.config.js"]
 }
