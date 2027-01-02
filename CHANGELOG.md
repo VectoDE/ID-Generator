@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Type-check with TypeScript 7.1.2 (installed as the `typescript-7` alias) and update typescript-eslint to 8.79.0; `inspectId` now accepts `unknown` and returns `unknown` for non-strings (#9)
+
 ## [2.1.7] - 2027-01-02
 
 ### Changed

@@ -240,6 +240,7 @@ invoices.matches('INV-26-1'); // false
 
 inspectId(uuidv7()); // { type: 'uuid', version: 7, timestamp: Date }
 inspectId(ulid()); // { type: 'ulid', timestamp: Date }
+inspectId(42); // { type: 'unknown' } — any value is accepted, non-strings are unknown
 isUuid(value, 4);
 isUlid(value);
 uuidv7Timestamp(id);
