@@ -4,6 +4,7 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { presets } from '../src/pattern/presets.js';
 
 const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const html = read('playground/index.html');
@@ -54,6 +55,15 @@ describe('playground metadata', () => {
     }
     expect(headers).toContain("manifest-src 'self'");
     expect(headers).toContain('Cache-Control: no-cache');
+  });
+});
+
+describe('playground presets', () => {
+  it('offers every preset the library exports', () => {
+    for (const name of Object.keys(presets)) {
+      expect(html).toContain(`<option value="${name}">`);
+    }
+    expect(html).toContain('<option value="custom">Empty pattern</option>');
   });
 });
 

@@ -11,6 +11,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Four ready-made presets for common business documents (#59): `deliveryNote` (`DN-WH1-2026-00042`),
+  `creditNote` (`CN-2026-00042`, a sequence separate from invoice numbers), `customer` (`CUST-B2B-000042`, no year
+  so the number stays stable) and `ticket` (`TKT-SUPPORT-00042`). Warehouse, segment and queue codes are normalized
+  and validated like the club preset and round-trip through `parse()`; all four appear in the README preset table,
+  the CLI `presets` list and the playground
 - Prepared open-source presentation material in `docs/MARKETING.md` with a social preview source image;
   nothing was published outside this repository
 - Playground: canonical URL, Open Graph and Twitter cards, truthful JSON-LD, `robots.txt`, `sitemap.xml`, a social

@@ -272,6 +272,94 @@ describe('parse and matches', () => {
   });
 });
 
+describe('business document presets', () => {
+  it('round-trips delivery notes and counts per warehouse and year', async () => {
+    const store = new MemorySequenceStore();
+    const generator = create({
+      ...presets.deliveryNote,
+      store,
+      scope: (values) => `${values.warehouse}-${values.year}`,
+    });
+    const id = await generator.generate({ warehouse: ' wh 1 ' });
+    expect(id).toBe('DN-WH-1-2026-00001');
+    expect(generator.parse(id)).toEqual({ warehouse: 'WH-1', year: '2026', seq: '00001' });
+    expect(await create({ ...presets.deliveryNote }).generate({ ...presets.deliveryNote.example })).toBe(
+      'DN-WH1-2026-00001'
+    );
+    // The normalized warehouse shares its counter, another warehouse starts at 1.
+    expect(await generator.generate({ warehouse: 'WH-1' })).toBe('DN-WH-1-2026-00002');
+    expect(await generator.generate({ warehouse: 'WH2' })).toBe('DN-WH2-2026-00001');
+    expect(store.snapshot()).toEqual({ 'WH-1-2026': 2, 'WH2-2026': 1 });
+    expect(await codeOf(generator.generate({ warehouse: '--' }))).toBe('INVALID_VALUE');
+    expect(await codeOf(generator.generate())).toBe('MISSING_VALUE');
+    expect(generator.parse('DN-wh1-2026-00001')).toBeNull();
+    expect(generator.matches('DN-WH1-26-1')).toBe(false);
+  });
+
+  it('round-trips credit notes in a sequence separate from invoices', async () => {
+    const store = new MemorySequenceStore();
+    const generator = create({ ...presets.creditNote, store, scope: (values) => String(values.year) });
+    const id = await generator.generate();
+    expect(id).toBe('CN-2026-00001');
+    expect(generator.parse(id)).toEqual({ year: '2026', seq: '00001' });
+    expect(await generator.generate()).toBe('CN-2026-00002');
+    expect(store.snapshot()).toEqual({ 2026: 2 });
+    expect(generator.parse('CN-26-1')).toBeNull();
+    expect(generator.matches('INV-2026-00001')).toBe(false);
+    expect(generator.matches('CN-2026-000001')).toBe(true);
+  });
+
+  it('round-trips customer numbers and counts per segment', async () => {
+    const store = new MemorySequenceStore();
+    const generator = create({ ...presets.customer, store, scope: (values) => String(values.segment) });
+    const id = await generator.generate({ segment: ' small business ' });
+    expect(id).toBe('CUST-SMALL-BUSINESS-000001');
+    expect(generator.parse(id)).toEqual({ segment: 'SMALL-BUSINESS', seq: '000001' });
+    expect(await create({ ...presets.customer }).generate({ ...presets.customer.example })).toBe('CUST-B2B-000001');
+    expect(await generator.generate({ segment: 'SMALL-BUSINESS' })).toBe('CUST-SMALL-BUSINESS-000002');
+    expect(await generator.generate({ segment: 'retail' })).toBe('CUST-RETAIL-000001');
+    expect(store.snapshot()).toEqual({ 'SMALL-BUSINESS': 2, RETAIL: 1 });
+    expect(await codeOf(generator.generate({ segment: '!!!' }))).toBe('INVALID_VALUE');
+    expect(await codeOf(generator.generate())).toBe('MISSING_VALUE');
+    expect(generator.parse('CUST-b2b-000001')).toBeNull();
+    expect(generator.matches('CUST-B2B-1')).toBe(false);
+  });
+
+  it('round-trips tickets and counts per queue', async () => {
+    const store = new MemorySequenceStore();
+    const generator = create({ ...presets.ticket, store, scope: (values) => String(values.queue) });
+    const id = await generator.generate({ queue: 'first line' });
+    expect(id).toBe('TKT-FIRST-LINE-00001');
+    expect(generator.parse(id)).toEqual({ queue: 'FIRST-LINE', seq: '00001' });
+    expect(await create({ ...presets.ticket }).generate({ ...presets.ticket.example })).toBe('TKT-SUPPORT-00001');
+    expect(await generator.generate({ queue: 'FIRST-LINE' })).toBe('TKT-FIRST-LINE-00002');
+    expect(await generator.generate({ queue: 'billing' })).toBe('TKT-BILLING-00001');
+    expect(store.snapshot()).toEqual({ 'FIRST-LINE': 2, BILLING: 1 });
+    expect(await codeOf(generator.generate({ queue: '--' }))).toBe('INVALID_VALUE');
+    expect(await codeOf(generator.generate())).toBe('MISSING_VALUE');
+    expect(generator.parse('TKT-support-00001')).toBeNull();
+    expect(generator.matches('TKT-SUPPORT-1')).toBe(false);
+  });
+
+  it('describes every preset and its value tokens', () => {
+    for (const preset of Object.values(presets)) {
+      expect(preset.description).toBeTruthy();
+      for (const token of Object.values(preset.tokens)) {
+        expect(token.description).toBeTruthy();
+      }
+    }
+    expect(Object.keys(presets)).toEqual([
+      'club',
+      'invoice',
+      'order',
+      'deliveryNote',
+      'creditNote',
+      'customer',
+      'ticket',
+    ]);
+  });
+});
+
 describe('review regressions', () => {
   it('passes normalized values to the scope, so equal IDs share a counter', async () => {
     const store = new MemorySequenceStore();
