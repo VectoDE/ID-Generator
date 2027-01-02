@@ -11,6 +11,13 @@ All notable changes to this project are documented here. The format follows
   moved from typescript-eslint, whose peer range stops below TypeScript 6.1, to Oxlint with tsgolint, which
   is built on TypeScript 7; ESLint now covers the JavaScript files, and SonarCloud still analyses every pull request in CI (#9)
 
+### Security
+
+- The GitHub Actions workflows are now audited with zizmor in CI, the remaining
+  runners (Scorecard analysis, branch cleanup and the Pages deploy) run with
+  Harden-Runner in audit mode, and Dependabot version updates cool down for
+  seven days before a pull request is opened.
+
 ## [2.1.11] - 2027-01-02
 
 ### Changed
