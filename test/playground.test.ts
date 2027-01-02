@@ -101,3 +101,35 @@ describe('playground accessibility and motion', () => {
     expect(html).not.toMatch(/<link[^>]+rel="stylesheet"[^>]+href="https?:/);
   });
 });
+
+describe('playground smoke and accessibility check', () => {
+  it('drives the built playground in headless Chrome and runs axe', () => {
+    const smoke = read('scripts/smoke-playground.mjs');
+    expect(smoke).toContain('playground/dist');
+    expect(smoke).toContain('axe-core/axe.min.js');
+    expect(smoke).toContain("violation.impact === 'serious'");
+    expect(smoke).toContain('wcag22aa');
+    for (const label of ['invoice preset', 'club preset', 'order preset', 'custom pattern', 'read-an-ID']) {
+      expect(smoke).toContain(label);
+    }
+  });
+
+  it('is wired into package scripts and the playground CI job', () => {
+    const pkg = JSON.parse(read('package.json')) as {
+      scripts: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+    expect(pkg.scripts['smoke:playground']).toBe('node scripts/smoke-playground.mjs');
+    expect(pkg.devDependencies['axe-core']).toMatch(/^\d+\.\d+\.\d+$/);
+    const ci = read('.github/workflows/ci.yml');
+    const playgroundJob = ci.slice(ci.indexOf('  playground:'), ci.indexOf('  reuse:'));
+    expect(playgroundJob).toContain('npm run build:playground');
+    expect(playgroundJob).toContain('npm run smoke:playground');
+  });
+
+  it('keeps the GitHub Pages redirect pointing at the canonical address', () => {
+    const moved = read('playground/moved.html');
+    expect(moved).toContain(`content="0; url=${canonical}"`);
+    expect(moved).toContain(`<link rel="canonical" href="${canonical}" />`);
+  });
+});

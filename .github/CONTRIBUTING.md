@@ -24,6 +24,7 @@ Node.js 22 or newer is required (`.nvmrc` pins 22).
 | `npm run test:coverage`  | Tests with coverage; fails below the thresholds                       |
 | `npm run build`          | Builds ESM, CommonJS, types and the CLI into `dist/`                  |
 | `npm run dev:playground` | Serves the playground on http://localhost:5173                        |
+| `npm run smoke:playground` | Drives the built playground in headless Chrome, axe included (needs Chrome) |
 | `npm run bench`          | Builds and runs the benchmarks                                        |
 | `npm run check`          | Everything CI runs: lint, format, types, tests, build, package checks |
 

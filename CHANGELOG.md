@@ -30,6 +30,9 @@ All notable changes to this project are documented here. The format follows
   built-in `node:sqlite`) (#58)
 - Prepared open-source presentation material in `docs/MARKETING.md` with a social preview source image;
   nothing was published outside this repository
+- Playground: CI now serves the built playground in headless Chrome and checks pattern generation, every
+  preset, the standard formats and the read-an-ID section, plus an axe accessibility run that fails on serious
+  or critical WCAG violations (#60)
 - Playground: canonical URL, Open Graph and Twitter cards, truthful JSON-LD, `robots.txt`, `sitemap.xml`, a social
   preview image and a web manifest, all pointing at https://vectode-id-generator.pages.dev/. A faint, slowly drifting
   background and short entrance motion (transform and opacity only, fully off under `prefers-reduced-motion`),
