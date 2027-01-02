@@ -23,6 +23,11 @@ All notable changes to this project are documented here. The format follows
   scope in one store call, falling back to repeated `next()` calls for stores without `nextBatch`, which keep working
   unchanged. A batch that would pass `Number.MAX_SAFE_INTEGER` fails without moving a counter. The benchmark gained a
   `generateMany(100)` file-store case
+- Tested store examples for PostgreSQL, SQLite and Redis in `examples/stores/`, each implementing
+  `next`/`peek`/`reset` atomically, with the naive read-then-write failure mode documented next to each one. CI
+  runs them against real PostgreSQL and Redis service containers; they stay out of the published package and add
+  no runtime dependencies (the `pg` and `redis` clients are development dependencies only, SQLite uses the
+  built-in `node:sqlite`) (#58)
 - Prepared open-source presentation material in `docs/MARKETING.md` with a social preview source image;
   nothing was published outside this repository
 - Playground: canonical URL, Open Graph and Twitter cards, truthful JSON-LD, `robots.txt`, `sitemap.xml`, a social

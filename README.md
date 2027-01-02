@@ -260,6 +260,15 @@ const postgresStore: SequenceStore = {
   },
 };
 ```
+Both stores take `start` (default 1). For a database, implement `SequenceStore` yourself; methods may return
+promises. Tested, copy-ready examples for **PostgreSQL, SQLite and Redis** live in
+[`examples/stores/`](examples/stores/README.md) — they are not part of the published package, so the package keeps
+its zero runtime dependencies, and CI runs them against real PostgreSQL and Redis servers.
+
+Whichever store you write, `next(scope)` must be atomic: two concurrent calls for the same scope must never return
+the same number. Do the increment as one operation on the server (a single upsert statement, `INCR`, a Lua
+script), never as a read in your code followed by a separate write — two callers can both read `41` before either
+writes, and both hand out `42`. The examples document this failure mode next to each implementation.
 
 ## Reading IDs back
 
