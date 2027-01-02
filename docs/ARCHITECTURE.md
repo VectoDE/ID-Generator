@@ -30,7 +30,7 @@ src/
     tokens.ts        Built-in tokens ({seq}, {date}, {random}, {uuid}, ...)
     date.ts          Date formats and their matchers
     generator.ts     createPatternGenerator: generate, preview, parse, matches
-    presets.ts       club, invoice, order
+    presets.ts       club, invoice, order, deliveryNote, creditNote, customer, ticket
     regex.ts         Escaping for matchers
   stores/
     types.ts         SequenceStore interface

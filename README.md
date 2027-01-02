@@ -175,13 +175,22 @@ const members = createPatternGenerator({ ...presets.club });
 await members.generate({ club: 'hk net', role: '1-2', area: '1234' }); // 'HK-NET#1-2/1234-2026'
 ```
 
-| Preset    | Pattern                       | Example               |
-| --------- | ----------------------------- | --------------------- |
-| `club`    | `{club}#{role}/{area}-{year}` | `HKNET#1-2/1234-2024` |
-| `invoice` | `INV-{year}-{seq:5}`          | `INV-2026-00042`      |
-| `order`   | `ORD-{date}-{random}`         | `ORD-20261012-7KQ2XD` |
+| Preset         | Pattern                         | Example               |
+| -------------- | ------------------------------- | --------------------- |
+| `club`         | `{club}#{role}/{area}-{year}`   | `HKNET#1-2/1234-2024` |
+| `invoice`      | `INV-{year}-{seq:5}`            | `INV-2026-00042`      |
+| `order`        | `ORD-{date}-{random}`           | `ORD-20261012-7KQ2XD` |
+| `deliveryNote` | `DN-{warehouse}-{year}-{seq:5}` | `DN-WH1-2026-00042`   |
+| `creditNote`   | `CN-{year}-{seq:5}`             | `CN-2026-00042`       |
+| `customer`     | `CUST-{segment}-{seq:6}`        | `CUST-B2B-000042`     |
+| `ticket`       | `TKT-{queue}-{seq:5}`           | `TKT-SUPPORT-00042`   |
 
 `club` upper-cases the club and area, cleans up the role and fills in the current year when none is given.
+`deliveryNote`, `customer` and `ticket` clean up their warehouse, segment and queue codes the same way
+(`'first line'` becomes `FIRST-LINE`) and reject codes with nothing usable in them. `creditNote` keeps its own
+sequence, separate from invoice numbers, and `customer` has no year, so a customer number stays stable. Give the
+counter presets a `scope` for one counter per warehouse and year, segment, queue or year, as each preset's
+description spells out.
 
 ## Sequences and stores
 
