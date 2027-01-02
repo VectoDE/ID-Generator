@@ -103,15 +103,17 @@ go through the same checks, and CI runs them on every pull request.
 
 ## Releases
 
-Every change merged into `main` is released on its own: `.github/workflows/release.yml` checks it again, raises the
-version, moves the "Unreleased" notes into a new `CHANGELOG.md` section, tags the release commit and publishes the
-package as a GitHub release with a signed build attestation, to npm with provenance and to GitHub Packages.
+Releases are weekly and manual, never per merge: every Monday, and whenever the Release workflow is run by hand,
+`.github/workflows/release.yml` releases whatever landed on `main` since the last version tag, if anything. It
+checks the code again, raises the version, moves the "Unreleased" notes into a new `CHANGELOG.md` section, tags
+the release commit and publishes the package as a GitHub release with a signed build attestation, to npm with
+provenance and to GitHub Packages. With nothing new since the last tag, the run publishes nothing.
 
 - The version step comes from the pull request labels: `breaking-change` makes a major release, `enhancement` a minor
   one, anything else a patch. Without a pull request, `BREAKING CHANGE` in a commit message or a `feat:` subject do
   the same.
 - Put `[skip release]` in a commit message to leave it out, for example for a typo in the README.
-- To choose the step yourself, run the Release workflow by hand.
+- To release sooner or choose the step yourself, run the Release workflow by hand.
 
 ## License
 
