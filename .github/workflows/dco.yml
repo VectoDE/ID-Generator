@@ -32,10 +32,11 @@ jobs:
           while IFS=$'\t' read -r sha login email; do
             case "$login" in *'[bot]') continue ;; esac
             message="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq .commit.message)"
-            if printf '%s\n' "$message" | grep -i '^Signed-off-by:' | grep -qiF "<$email>"; then
+            count=$(printf '%s\n' "$message" | grep -ci '^Signed-off-by:' || true)
+            if [ "$count" -eq 1 ] && printf '%s\n' "$message" | grep -qiF "<$email>"; then
               echo "${sha:0:7} signed off by $email"
             else
-              echo "::error::Commit ${sha:0:7} has no 'Signed-off-by: ... <$email>' line. Amend it with git commit -s."
+              echo "::error::Commit ${sha:0:7} has $count Signed-off-by lines; exactly one matching <$email> is required. Amend it with git commit --amend -s and remove duplicates."
               missing=1
             fi
           done < <(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/commits" \

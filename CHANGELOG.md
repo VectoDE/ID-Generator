@@ -30,6 +30,9 @@ All notable changes to this project are documented here. The format follows
   built-in `node:sqlite`) (#58)
 - Prepared open-source presentation material in `docs/MARKETING.md` with a social preview source image;
   nothing was published outside this repository
+- Playground: CI now serves the built playground in headless Chrome and checks pattern generation, every
+  preset, the standard formats and the read-an-ID section, plus an axe accessibility run that fails on serious
+  or critical WCAG violations (#60)
 - Playground: canonical URL, Open Graph and Twitter cards, truthful JSON-LD, `robots.txt`, `sitemap.xml`, a social
   preview image and a web manifest, all pointing at https://vectode-id-generator.pages.dev/. A faint, slowly drifting
   background and short entrance motion (transform and opacity only, fully off under `prefers-reduced-motion`),
@@ -39,6 +42,8 @@ All notable changes to this project are documented here. The format follows
 
 - CI now tests Node 26 (Active LTS) alongside 22 and 24 (Maintenance LTS) on Linux and Windows; development
   stays pinned to Node 22, the oldest supported line (#62)
+- The DCO check now requires exactly one `Signed-off-by` line per commit, matching the author; duplicate
+  sign-off trailers are rejected (#60).
 - TypeScript 7.1.2 is now the `typescript` version (the `typescript-7` alias is gone). Type-aware linting
   moved from typescript-eslint, whose peer range stops below TypeScript 6.1, to Oxlint with tsgolint, which
   is built on TypeScript 7; ESLint now covers the JavaScript files, and SonarCloud still analyses every pull request in CI (#9)

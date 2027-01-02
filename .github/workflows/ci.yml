@@ -158,6 +158,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run build:playground
+      - run: npm run smoke:playground
 
   reuse:
     name: License and copyright headers
