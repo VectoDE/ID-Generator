@@ -9,6 +9,18 @@ All notable changes to this project are documented here. The format follows
 
 - ci: verify the build attestation and the npm provenance in the release workflow (#44)
 
+## [2.1.8] - 2027-01-02
+
+### Changed
+
+- Type-check with TypeScript 7.1.2 (installed as the `typescript-7` alias) and update typescript-eslint to 8.79.0; `inspectId` now accepts `unknown` and returns `unknown` for non-strings (#9)
+
+## [2.1.7] - 2027-01-02
+
+### Changed
+
+- Bump fast-check from 4.11.0 to 5.0.1 and use its namespace import in the property tests (#41)
+
 ## [2.1.6] - 2026-12-17
 
 ### Changed
@@ -162,7 +174,9 @@ A rewrite, released on GitHub only. See "Upgrading from 1.x" in the README.
 
 First version, not published to npm.
 
-[Unreleased]: https://github.com/VectoDE/ID-Generator/compare/v2.1.6...HEAD
+[Unreleased]: https://github.com/VectoDE/ID-Generator/compare/v2.1.8...HEAD
+[2.1.8]: https://github.com/VectoDE/ID-Generator/compare/v2.1.7...v2.1.8
+[2.1.7]: https://github.com/VectoDE/ID-Generator/compare/v2.1.6...v2.1.7
 [2.1.6]: https://github.com/VectoDE/ID-Generator/compare/v2.1.5...v2.1.6
 [2.1.5]: https://github.com/VectoDE/ID-Generator/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/VectoDE/ID-Generator/compare/v2.1.3...v2.1.4
