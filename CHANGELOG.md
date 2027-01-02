@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Releases are weekly (Mondays) and manual instead of after every merge to main
+
 ## [2.1.10] - 2027-01-02
 
 ### Changed
