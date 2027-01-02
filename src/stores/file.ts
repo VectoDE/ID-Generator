@@ -8,7 +8,7 @@ import { dirname, resolve } from 'node:path';
 import process from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { ConfigurationError, IdGeneratorError, assertInteger } from '../errors.js';
-import type { SequenceStore, SequenceStoreOptions } from './types.js';
+import { MAX_BATCH_COUNT, type SequenceStore, type SequenceStoreOptions } from './types.js';
 
 export interface FileSequenceStoreOptions extends SequenceStoreOptions {
   /** JSON file for the counters; created on first use. */
@@ -107,16 +107,28 @@ export class FileSequenceStore implements SequenceStore {
   }
 
   async next(scope: string): Promise<number> {
+    return (await this.nextBatch(scope, 1))[0]!;
+  }
+
+  // One lock and one atomic replace for the whole batch, with the same crash and stale-lock guarantees as `next`:
+  // either the file holds the counter after the last number of the batch, or the batch took nothing.
+  async nextBatch(scope: string, count: number): Promise<number[]> {
+    assertInteger('count', count, 0, MAX_BATCH_COUNT);
+    if (count === 0) {
+      return [];
+    }
     return this.#exclusive(async (token) => {
       const counters = await this.#read();
-      const last = counters.get(scope);
-      const value = last === undefined ? this.#start : last + 1;
-      if (value > Number.MAX_SAFE_INTEGER) {
+      const stored = counters.get(scope);
+      const first = stored === undefined ? this.#start : stored + 1;
+      // Compared this way round, so the check itself cannot overflow past MAX_SAFE_INTEGER.
+      if (count > Number.MAX_SAFE_INTEGER - first + 1) {
         throw new IdGeneratorError('SEQUENCE_OVERFLOW', `The sequence "${scope}" reached Number.MAX_SAFE_INTEGER.`);
       }
-      counters.set(scope, value);
+      const last = first + count - 1;
+      counters.set(scope, last);
       await this.#write(counters, token);
-      return value;
+      return Array.from({ length: count }, (_, index) => first + index);
     });
   }
 
