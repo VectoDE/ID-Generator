@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // Property-based tests: random inputs against invariants, so parsers and formats are fuzzed on every test run.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { IdGeneratorError } from '../src/errors.js';
 import { inspectId } from '../src/inspect.js';
