@@ -112,6 +112,154 @@ describe('sequences', () => {
   });
 });
 
+describe('generateMany with sequence batches', () => {
+  it('takes the numbers of each scope in one nextBatch call', async () => {
+    const calls: [string, number][] = [];
+    const counters = new Map<string, number>();
+    const store: SequenceStore = {
+      next: (scope) => {
+        throw new Error(`next(${scope}) must not be called for a batch`);
+      },
+      nextBatch: (scope, count) => {
+        calls.push([scope, count]);
+        const first = (counters.get(scope) ?? 0) + 1;
+        counters.set(scope, first + count - 1);
+        return Array.from({ length: count }, (_, index) => first + index);
+      },
+      peek: (scope) => (counters.get(scope) ?? 0) + 1,
+      reset: () => undefined,
+    };
+    const generator = create({ pattern: '{team}-{seq}', store, scope: (values) => String(values.team) });
+    expect(await generator.generateMany([{ team: 'A' }, { team: 'B' }, { team: 'A' }])).toEqual(['A-1', 'B-1', 'A-2']);
+    expect(calls).toEqual([
+      ['A', 2],
+      ['B', 1],
+    ]);
+  });
+
+  it('falls back to repeated next() calls for a store without nextBatch', async () => {
+    let value = 41;
+    let nextCalls = 0;
+    const store: SequenceStore = {
+      next: () => {
+        nextCalls += 1;
+        return Promise.resolve(++value);
+      },
+      peek: () => Promise.resolve(value + 1),
+      reset: () => Promise.resolve(),
+    };
+    const generator = create({ pattern: 'N{seq}', store });
+    expect(await generator.generateMany(3)).toEqual(['N42', 'N43', 'N44']);
+    expect(nextCalls).toBe(3);
+  });
+
+  it('keeps parallel batches unique, each as one consecutive block', async () => {
+    const store = new MemorySequenceStore({ start: 10 });
+    const generator = create({ pattern: 'INV-{seq}', store });
+    const batches = await Promise.all(Array.from({ length: 8 }, () => generator.generateMany(25)));
+    const numbers = batches.flat().map((id) => Number(id.slice(4)));
+    expect([...numbers].sort((a, b) => a - b)).toEqual(Array.from({ length: 200 }, (_, index) => index + 10));
+    for (const batch of batches) {
+      const first = Number(batch[0]!.slice(4));
+      expect(batch).toEqual(Array.from({ length: 25 }, (_, index) => `INV-${first + index}`));
+    }
+  });
+
+  it('keeps parallel batches unique with a store that only has next()', async () => {
+    let value = 0;
+    const store: SequenceStore = {
+      next: async () => {
+        await Promise.resolve();
+        value += 1;
+        return value;
+      },
+      peek: () => value + 1,
+      reset: () => undefined,
+    };
+    const generator = create({ pattern: 'N{seq}', store });
+    const batches = await Promise.all([generator.generateMany(50), generator.generateMany(50)]);
+    const numbers = batches.flat().map((id) => Number(id.slice(1)));
+    expect(new Set(numbers).size).toBe(100);
+    expect(Math.max(...numbers)).toBe(100);
+  });
+
+  it('uses up no numbers when an entry of the batch is invalid', async () => {
+    const store = new MemorySequenceStore();
+    const generator = create({
+      pattern: '{code}-{seq}',
+      store,
+      scope: 's',
+      tokens: { code: { validate: /[A-Z]+/ } },
+    });
+    expect(await codeOf(generator.generateMany([{ code: 'OK' }, { code: 'bad' }, { code: 'OK' }]))).toBe(
+      'INVALID_VALUE'
+    );
+    expect(store.snapshot()).toEqual({});
+    expect(await generator.generate({ code: 'OK' })).toBe('OK-1');
+    expect(await codeOf(generator.generateMany([{ code: 'OK' }, null as never]))).toBe('INVALID_VALUE');
+    expect(await generator.generate({ code: 'OK' })).toBe('OK-2');
+  });
+
+  it('uses up no numbers when transform or maxLength rejects an entry of the batch', async () => {
+    const store = new MemorySequenceStore();
+    const rejecting = create({
+      pattern: 'INV-{seq}',
+      store,
+      scope: 's',
+      transform: (id) => {
+        if (id.endsWith('-2')) {
+          throw new Error('no twos');
+        }
+        return id;
+      },
+    });
+    await expect(rejecting.generateMany(3)).rejects.toThrow(/no twos/);
+    expect(store.snapshot()).toEqual({});
+    const tooLong = create({ pattern: 'INV-{seq}', store, scope: 's', maxLength: 5 });
+    expect(await codeOf(tooLong.generateMany(10))).toBe('INVALID_VALUE');
+    expect(store.snapshot()).toEqual({});
+    expect(await tooLong.generateMany(9)).toHaveLength(9);
+    expect(store.snapshot()).toEqual({ s: 9 });
+  });
+
+  it('fails a batch that would overflow before taking numbers from any scope', async () => {
+    const store = new MemorySequenceStore({ start: Number.MAX_SAFE_INTEGER - 1 });
+    const generator = create({ pattern: '{team}-{seq}', store, scope: (values) => String(values.team) });
+    expect(await codeOf(generator.generateMany([{ team: 'A' }, { team: 'B' }, { team: 'A' }, { team: 'A' }]))).toBe(
+      'SEQUENCE_OVERFLOW'
+    );
+    expect(store.snapshot()).toEqual({});
+    expect(await generator.generateMany([{ team: 'A' }, { team: 'A' }])).toEqual([
+      `A-${Number.MAX_SAFE_INTEGER - 1}`,
+      `A-${Number.MAX_SAFE_INTEGER}`,
+    ]);
+  });
+
+  it('rejects a store whose nextBatch returns the wrong number of values', async () => {
+    const store: SequenceStore = {
+      next: () => 1,
+      nextBatch: () => [1],
+      peek: () => 1,
+      reset: () => undefined,
+    };
+    const generator = create({ pattern: 'N{seq}', store });
+    expect(await codeOf(generator.generateMany(3))).toBe('INVALID_VALUE');
+    const fractional: SequenceStore = { ...store, nextBatch: () => [1, 2.5, 3] };
+    expect(await codeOf(create({ pattern: 'N{seq}', store: fractional }).generateMany(3))).toBe('INVALID_VALUE');
+  });
+
+  it('keeps the one-by-one path for custom tokens before {seq}', async () => {
+    const store = new MemorySequenceStore();
+    const generator = create({
+      pattern: '{stamp}-{seq}',
+      store,
+      tokens: { stamp: { resolve: async ({ sequence }) => `s${await sequence()}` } },
+    });
+    // The early token sees the peeked number, exactly as with single generate() calls.
+    expect(await generator.generateMany(2)).toEqual(['s1-1', 's2-2']);
+  });
+});
+
 describe('value tokens', () => {
   it('reads values, defaults, normalizers and validators', async () => {
     const generator = create({

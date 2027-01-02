@@ -29,7 +29,7 @@ src/
     parser.ts        Pattern text -> literal and token segments
     tokens.ts        Built-in tokens ({seq}, {date}, {random}, {uuid}, ...)
     date.ts          Date formats and their matchers
-    generator.ts     createPatternGenerator: generate, preview, parse, matches
+    generator.ts     createPatternGenerator: generate, generateMany, preview, parse, matches
     presets.ts       club, invoice, order
     regex.ts         Escaping for matchers
   stores/
@@ -47,15 +47,25 @@ src/
    tokens read the clock once, so all date tokens agree.
 3. The ID is assembled with the next sequence number peeked from the store and checked against `transform` and
    `maxLength`. Only then is the number taken with `store.next(scope)`, so a rejected ID never leaves a gap.
-4. `parse` and `matches` use one regular expression built from the same segments, with named groups for the tokens.
+4. `generateMany` with a late token (`{seq}`) validates every entry first: each entry is resolved and assembled with
+   the number it would get (the peeked counter of its scope plus its place among the entries of that scope), so a
+   rejected entry fails before any number of the batch is taken. The numbers of each scope are then taken in one
+   `store.nextBatch(scope, count)` call when the store implements it, and with repeated `next()` calls otherwise. A
+   batch that would pass `Number.MAX_SAFE_INTEGER` is rejected from the peeked counters before anything is taken.
+   Patterns whose early tokens could observe the sequence (custom computed tokens, or value tokens with a function
+   default) keep the one-by-one `generate()` path with its exact semantics.
+5. `parse` and `matches` use one regular expression built from the same segments, with named groups for the tokens.
 
 ## Sequence stores
 
-A store has three async methods: `next`, `peek` and `reset`. The pattern engine only talks to that interface, so a
-database store is a few lines (see the README).
+A store has three methods: `next`, `peek` and `reset`, plus an optional `nextBatch(scope, count)` that takes `count`
+consecutive numbers in one call, all or nothing. Existing stores without `nextBatch` keep compiling and working; the
+generator falls back to repeated `next()` calls. The pattern engine only talks to that interface, so a database store
+is a few lines (see the README).
 
-`FileSequenceStore` keeps counters in a JSON file shared by several processes. Every change takes a lock file that
-carries a random token, writes a temporary file, flushes it and renames it over the old one. A process removes only
+`FileSequenceStore` keeps counters in a JSON file shared by several processes. Every change — a single number or a
+whole batch — takes a lock file that carries a random token, writes a temporary file, flushes it and renames it over
+the old one, so a batch costs one lock and one replace and either lands completely or not at all. A process removes only
 a lock that still carries its token and checks the token again before writing, so a stalled process fails with
 `STORE_LOCKED` instead of overwriting newer counters. Locks left by crashed processes are moved away after
 `staleLockMs`.

@@ -156,7 +156,11 @@ Other options of `createPatternGenerator`:
 | `transform` |                    | Last step, e.g. `(id) => id.toLowerCase()` |
 | `maxLength` | `256`              | Longer IDs are rejected                    |
 
-`generateMany(3)` makes three IDs from the same values, `generateMany([{...}, {...}])` one per entry, in order.
+`generateMany(3)` makes three IDs from the same values, `generateMany([{...}, {...}])` one per entry, in order. With
+`{seq}` in the pattern it validates every entry first and then takes the numbers of each scope in one store call, so
+bulk generation stays fast with the file store and a rejected entry uses up no numbers at all. Patterns with custom
+computed tokens or function defaults before `{seq}` keep one-by-one generation, exactly as repeated `generate()`
+calls.
 
 `preview(values)` shows what `generate` would return and what each token resolves to, without using up a number.
 Tokens that fail are listed with their error instead of throwing:
@@ -186,7 +190,9 @@ await members.generate({ club: 'hk net', role: '1-2', area: '1234' }); // 'HK-NE
 ## Sequences and stores
 
 `{seq}` takes the next number from a store. A number is only used up when the rest of the ID is valid, including
-`transform` and `maxLength`, so a rejected ID never leaves a gap.
+`transform` and `maxLength`, so a rejected ID never leaves a gap. The same holds for a whole `generateMany` batch:
+every entry is validated before any number is taken, and a batch that would run past `Number.MAX_SAFE_INTEGER` fails
+without moving a counter.
 
 - `MemorySequenceStore` keeps counters in memory. It is the default and starts over with the process.
 - `FileSequenceStore` (from `@vectode/id-generator/node`) keeps them in a JSON file, so numbers continue after a
@@ -205,8 +211,11 @@ const invoices = createPatternGenerator({
 });
 ```
 
-Both stores take `start` (default 1). For a database, implement `SequenceStore` yourself. Methods may return
-promises:
+Both stores take `start` (default 1) and a `nextBatch(scope, count)` method that takes `count` consecutive numbers
+in one call — with the file store that is one lock and one atomic file replace for the whole batch, with the same
+crash and stale-lock guarantees as a single number. For a database, implement `SequenceStore` yourself. Methods may
+return promises, and `nextBatch` is optional: a store without it keeps working unchanged, `generateMany` then falls
+back to repeated `next()` calls.
 
 ```ts
 import type { SequenceStore } from '@vectode/id-generator';
@@ -219,6 +228,16 @@ const postgresStore: SequenceStore = {
       [scope]
     );
     return rows[0].value;
+  },
+  // Optional, but one round trip for a whole generateMany batch instead of one per ID.
+  async nextBatch(scope, count) {
+    const { rows } = await db.query(
+      `INSERT INTO counters (scope, value) VALUES ($1, $2)
+       ON CONFLICT (scope) DO UPDATE SET value = counters.value + $2 RETURNING value`,
+      [scope, count]
+    );
+    const last = rows[0].value;
+    return Array.from({ length: count }, (_, index) => last - count + 1 + index);
   },
   async peek(scope) {
     const { rows } = await db.query('SELECT value FROM counters WHERE scope = $1', [scope]);
@@ -327,9 +346,12 @@ import it with `npm:@vectode/id-generator`.
 | Pattern `INV-{year}-{seq:5}`, memory | 360,000        |
 | Club preset                          | 280,000        |
 | Pattern with `FileSequenceStore`     | 270            |
+| Same, `generateMany(100)`            | 54,000         |
 
-The file store pays for a lock and an atomic file replace on every number. Generate in batches or use a database
-store when you need more. The benchmark also makes one million IDs per format and checks that all are unique.
+The file store pays for a lock and an atomic file replace on every number taken one by one. `generateMany` takes the
+numbers of a whole batch in one lock and one file replace; its row was measured on Node 24, Linux x64, where single
+`generate()` calls reached about 780 IDs per second on the same machine. The benchmark also makes one million IDs per
+format and checks that all are unique.
 
 ## Upgrading from 1.x
 

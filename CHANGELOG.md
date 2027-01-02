@@ -11,6 +11,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Batch API for sequence stores (#57): `SequenceStore` gained an optional `nextBatch(scope, count)` that takes
+  `count` consecutive numbers in one call, implemented by `MemorySequenceStore` and `FileSequenceStore` (one lock and
+  one atomic file replace per batch, same crash and stale-lock guarantees). `generateMany` with `{seq}` validates
+  every entry before taking any number — a rejected entry uses up no numbers — and then takes the numbers of each
+  scope in one store call, falling back to repeated `next()` calls for stores without `nextBatch`, which keep working
+  unchanged. A batch that would pass `Number.MAX_SAFE_INTEGER` fails without moving a counter. The benchmark gained a
+  `generateMany(100)` file-store case
 - Prepared open-source presentation material in `docs/MARKETING.md` with a social preview source image;
   nothing was published outside this repository
 - Playground: canonical URL, Open Graph and Twitter cards, truthful JSON-LD, `robots.txt`, `sitemap.xml`, a social
