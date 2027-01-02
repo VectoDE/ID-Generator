@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - Type-check with TypeScript 7.1.2 (installed as the `typescript-7` alias) and update typescript-eslint to 8.79.0; `inspectId` now accepts `unknown` and returns `unknown` for non-strings (#9)
+- Bump fast-check from 4.11.0 to 5.0.1 and use its namespace import in the property tests (#41)
 
 ## [2.1.6] - 2026-12-17
 
