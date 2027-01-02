@@ -5,7 +5,7 @@
 # Response headers for Cloudflare Pages: https://developers.cloudflare.com/pages/configuration/headers/
 # The playground loads only its own script and stylesheet, creates IDs in the browser and sends nothing anywhere.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -13,3 +13,24 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
+
+# The HTML always revalidates, so a deploy is visible at once. The script and stylesheet are not fingerprinted, so
+# they only cache briefly and refresh in the background; the icons and crawler files change rarely.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/main.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/styles.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/icon.svg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/og.svg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/site.webmanifest
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400
+/robots.txt
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400
+/sitemap.xml
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400

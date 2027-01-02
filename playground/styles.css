@@ -16,6 +16,10 @@
   --accent-ink: #ffffff;
   --error: #b42318;
   --focus: #2445c9;
+  /* Soft colour washes for the background. Kept faint so text contrast on --paper is unchanged in practice. */
+  --glow-a: rgb(36 69 201 / 10%);
+  --glow-b: rgb(163 51 122 / 7%);
+  --glow-c: rgb(12 111 134 / 8%);
   /* Token colours: distinct hues that pass 4.5:1 on --paper as text. */
   --t0: #2445c9;
   --t1: #a3337a;
@@ -42,12 +46,34 @@
     --accent-ink: #0b1020;
     --error: #ff8f84;
     --focus: #8ea6ff;
+    --glow-a: rgb(142 166 255 / 14%);
+    --glow-b: rgb(240 140 200 / 9%);
+    --glow-c: rgb(99 207 230 / 10%);
     --t0: #8ea6ff;
     --t1: #f08cc8;
     --t2: #6fd39c;
     --t3: #f2aa63;
     --t4: #b9a1ff;
     --t5: #63cfe6;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --ink-soft: #333d4d;
+    --rule: #9aa5b5;
+    --field-border: #4a5566;
+    --glow-a: transparent;
+    --glow-b: transparent;
+    --glow-c: transparent;
+  }
+}
+
+@media (prefers-color-scheme: dark) and (prefers-contrast: more) {
+  :root {
+    --ink-soft: #c6d0de;
+    --rule: #5a687c;
+    --field-border: #a5b0c0;
   }
 }
 
@@ -60,6 +86,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -67,6 +94,25 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 1rem/1.55 var(--sans);
+  overflow-wrap: break-word;
+}
+
+/* A slow, faint colour drift behind everything. Transform only, so it never repaints text or shifts layout. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 28rem at 15% 0%, var(--glow-a), transparent 65%),
+    radial-gradient(36rem 24rem at 90% 20%, var(--glow-b), transparent 65%),
+    radial-gradient(30rem 22rem at 50% 110%, var(--glow-c), transparent 65%);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 code,
@@ -78,11 +124,21 @@ code,
 a {
   color: var(--accent);
   text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.08em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.14em;
 }
 
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+  border-radius: 2px;
+}
+
+main:focus {
+  outline: none;
 }
 
 .skip {
@@ -144,6 +200,7 @@ h1 {
   margin: 1.25rem 0 0;
   color: var(--ink-soft);
   font-size: 1.08rem;
+  text-wrap: pretty;
 }
 
 .masthead nav {
@@ -156,6 +213,15 @@ h1 {
 .masthead nav a {
   display: inline-block;
   padding-block: 0.6rem;
+}
+
+.noscript {
+  max-width: 60ch;
+  margin: 1.5rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+  background: var(--surface);
 }
 
 /* Sections */
@@ -189,6 +255,7 @@ h3 {
   display: grid;
   gap: 0.35rem;
   align-content: start;
+  min-width: 0;
 }
 
 label,
@@ -250,9 +317,11 @@ button {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
   transition:
     background-color 120ms ease,
-    border-color 120ms ease;
+    border-color 120ms ease,
+    transform 120ms ease;
 }
 
 button:hover {
@@ -488,6 +557,10 @@ td.row-actions button + button {
     min-height: 4.5rem;
   }
 
+  .actions button {
+    flex: 1 1 9rem;
+  }
+
   thead {
     position: absolute;
     width: 1px;
@@ -529,12 +602,24 @@ td.row-actions button + button {
 
   td.row-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-start;
     padding-top: 0.5rem;
   }
 
   td.row-actions::before {
     content: none;
+  }
+}
+
+@media (width < 30rem) {
+  .read-result {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+
+  .read-result dd {
+    margin-bottom: 0.6rem;
   }
 }
 
@@ -573,8 +658,131 @@ td.row-actions button + button {
   font-size: 0.95rem;
 }
 
+/* Motion: only where the visitor has not asked for less of it, and only transform and opacity. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body::before {
+    animation: drift 36s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  .masthead,
+  main > section,
+  .footer {
+    animation: rise 560ms ease-out both;
+  }
+
+  main > section:nth-of-type(2) {
+    animation-delay: 70ms;
+  }
+
+  main > section:nth-of-type(3) {
+    animation-delay: 140ms;
+  }
+
+  .footer {
+    animation-delay: 180ms;
+  }
+
+  .history-list li:first-child {
+    animation: rise 240ms ease-out both;
+  }
+
+  @media (hover: hover) {
+    button:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+  }
+
+  button:not(:disabled):active {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(2%, 1.5%, 0) scale(1.06);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Windows forced colours: let the system palette win, keep the token underline visible. */
+@media (forced-colors: active) {
+  body::before {
+    display: none;
+  }
+
+  a {
+    color: LinkText;
+  }
+
+  button,
+  input,
+  select {
+    border: 1px solid ButtonText;
+  }
+
+  button.primary {
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .id-display .val {
+    border-bottom-color: Highlight;
+  }
+
+  .id-display .tag,
+  .id-display .lit {
+    color: CanvasText;
+  }
+
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media print {
+  body::before,
+  .skip,
+  .masthead nav,
+  .actions,
+  td.row-actions {
+    display: none;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
   }
 }
