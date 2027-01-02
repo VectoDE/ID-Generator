@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Bump fast-check from 4.11.0 to 5.0.1 and use its namespace import in the property tests (#41)
+
 ## [2.1.6] - 2026-12-17
 
 ### Changed
