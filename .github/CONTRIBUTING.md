@@ -48,7 +48,7 @@ CI enforces all of these; `npm run check` runs the same checks locally.
 
 - TypeScript in strict mode with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `noImplicitOverride`.
 - Oxlint with type-aware rules (tsgolint, built on TypeScript 7) for the TypeScript files, plus ESLint with
-  `eslint-plugin-sonarjs` for the JavaScript files. No warnings are allowed, and rules are only switched off in
+  ESLint for the JavaScript files (SonarCloud still analyses every pull request in CI). No warnings are allowed, and rules are only switched off in
   `.oxlintrc.json` or `eslint.config.js` with a comment that says why.
 - Prettier formats every file; do not format by hand.
 - Public functions validate their arguments at runtime and throw `IdGeneratorError` subclasses with a `code`.

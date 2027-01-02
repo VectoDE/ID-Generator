@@ -9,7 +9,7 @@ All notable changes to this project are documented here. The format follows
 
 - TypeScript 7.1.2 is now the `typescript` version (the `typescript-7` alias is gone). Type-aware linting
   moved from typescript-eslint, whose peer range stops below TypeScript 6.1, to Oxlint with tsgolint, which
-  is built on TypeScript 7; ESLint with SonarJS now covers the JavaScript files (#9)
+  is built on TypeScript 7; ESLint now covers the JavaScript files, and SonarCloud still analyses every pull request in CI (#9)
 
 ## [2.1.11] - 2027-01-02
 
