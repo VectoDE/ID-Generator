@@ -20,6 +20,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- CI now tests Node 26 (Active LTS) alongside 22 and 24 (Maintenance LTS) on Linux and Windows; development
+  stays pinned to Node 22, the oldest supported line (#62)
 - TypeScript 7.1.2 is now the `typescript` version (the `typescript-7` alias is gone). Type-aware linting
   moved from typescript-eslint, whose peer range stops below TypeScript 6.1, to Oxlint with tsgolint, which
   is built on TypeScript 7; ESLint now covers the JavaScript files, and SonarCloud still analyses every pull request in CI (#9)

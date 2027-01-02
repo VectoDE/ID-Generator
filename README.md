@@ -307,9 +307,11 @@ Everything the library throws is an `IdGeneratorError` with a `code`:
 
 ## Runtimes
 
-The main entry only uses `globalThis.crypto` and standard JavaScript. CI runs the built package on Node 22 and 24
-(Linux and Windows), Deno 2 and Bun, and the playground runs it in the browser. Deno can import it with
-`npm:@vectode/id-generator`.
+The main entry only uses `globalThis.crypto` and standard JavaScript. CI runs the tests on every Node.js LTS line
+that is still supported — 22 and 24 (Maintenance LTS) and 26 (Active LTS), on Linux and Windows — plus Deno 2 and
+Bun smoke tests, and the playground runs it in the browser. Development and the quality jobs stay pinned to Node 22
+(`.nvmrc`), the oldest supported line, so nothing newer than the documented floor can slip in unnoticed. Deno can
+import it with `npm:@vectode/id-generator`.
 
 ## Performance
 
