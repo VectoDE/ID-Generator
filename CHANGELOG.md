@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Prepared open-source presentation material in `docs/MARKETING.md` with a social preview source image;
+  nothing was published outside this repository
 - Playground: canonical URL, Open Graph and Twitter cards, truthful JSON-LD, `robots.txt`, `sitemap.xml`, a social
   preview image and a web manifest, all pointing at https://vectode-id-generator.pages.dev/. A faint, slowly drifting
   background and short entrance motion (transform and opacity only, fully off under `prefers-reduced-motion`),
