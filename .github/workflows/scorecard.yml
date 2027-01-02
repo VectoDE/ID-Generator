@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 5 * * 2' # Runs at 05:17, only on Tuesday
+    - cron: '17 5 * * 2'
   workflow_dispatch:
 
 permissions:
