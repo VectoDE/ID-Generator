@@ -15,7 +15,6 @@ are welcome in [Discussions](https://github.com/VectoDE/ID-Generator/discussions
 
 ## 2.x
 
-- Store examples for common databases (PostgreSQL, SQLite, Redis) in the README, with tests against real servers.
 - A batch API that takes several sequence numbers in one store call, for faster bulk generation with
   `FileSequenceStore` and database stores.
 

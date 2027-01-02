@@ -218,3 +218,53 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=moderate
       - run: npm audit signatures
+
+  store-examples:
+    name: Store examples against real PostgreSQL and Redis
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Real servers, not mocks: the examples in examples/stores/ must prove their atomicity contract
+    # (parallel next() calls return unique, consecutive numbers) against the actual databases.
+    # SQLite needs no service; it runs against a real database file in the same test file.
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          # Throwaway CI-only database on the runner's private network; trust auth keeps a
+          # hard-coded password out of the workflow.
+          POSTGRES_DB: id_generator_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d id_generator_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres@localhost:5432/id_generator_test
+      REDIS_URL: redis://localhost:6379
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Node 24, not the .nvmrc floor: node:sqlite is a release candidate there and loads
+          # without the experimental warning the 22.x line still prints.
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run test:store-examples

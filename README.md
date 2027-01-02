@@ -260,6 +260,7 @@ const postgresStore: SequenceStore = {
   },
 };
 ```
+
 Both stores take `start` (default 1). For a database, implement `SequenceStore` yourself; methods may return
 promises. Tested, copy-ready examples for **PostgreSQL, SQLite and Redis** live in
 [`examples/stores/`](examples/stores/README.md) — they are not part of the published package, so the package keeps
