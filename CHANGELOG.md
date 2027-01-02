@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Playground: canonical URL, Open Graph and Twitter cards, truthful JSON-LD, `robots.txt`, `sitemap.xml`, a social
+  preview image and a web manifest, all pointing at https://vectode-id-generator.pages.dev/. A faint, slowly drifting
+  background and short entrance motion (transform and opacity only, fully off under `prefers-reduced-motion`),
+  forced-colours and higher-contrast support, a noscript note and cache headers for the static assets
+
 ### Changed
 
 - TypeScript 7.1.2 is now the `typescript` version (the `typescript-7` alias is gone). Type-aware linting
@@ -206,8 +213,9 @@ First version, not published to npm.
 [2.1.3]: https://github.com/VectoDE/ID-Generator/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/VectoDE/ID-Generator/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/VectoDE/ID-Generator/compare/v2.1.0...v2.1.1
-[2.1.0]: https://github.com/VectoDE/ID-Generator/compare/v2.0.3...v2.1.0
+[2.1.0]: https://github.com/VectoDE/ID-Generator/compare/v2.0.3...v2.0.3
 [2.0.3]: https://github.com/VectoDE/ID-Generator/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/VectoDE/ID-Generator/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/VectoDE/ID-Generator/compare/v2.0.0...v2.0.1
-[2.0.0]: https://github.com/VectoDE/ID-Generator/releases/tag/v2.0.0
+[2.0.0]: https://github.com/VectoDE/ID-Generator/compare/v2.0.0...v2.0.1
+[1.0.0]: https://github.com/VectoDE/ID-Generator/releases/tag/v1.0.0
