@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Bump the actions group with 6 updates (harden-runner, codeql-action, upload-pages-artifact, osv-scanner-action) (#47)
+
 ## [2.1.9] - 2027-01-02
 
 ### Changed
