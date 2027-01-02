@@ -18,6 +18,15 @@ const upperCaseCode = (value: string): string =>
     .replace(/^-/, '')
     .replace(/-$/, '');
 
+// A code the caller supplies, cleaned the same way wherever a preset needs one: upper-cased letters and digits
+// joined by single dashes. `match` repeats `validate`, so `parse()` only reads back what `generate()` can write.
+const codeToken = (description: string) => ({
+  description,
+  normalize: upperCaseCode,
+  validate: /[\p{Lu}\p{N}]+(?:-[\p{Lu}\p{N}]+)*/u,
+  match: String.raw`[\p{Lu}\p{N}]+(?:-[\p{Lu}\p{N}]+)*`,
+});
+
 /**
  * Ready-made patterns. Spread one into `createPatternGenerator` and override what you need:
  * `createPatternGenerator({ ...presets.club, store })`.
@@ -71,6 +80,56 @@ export const presets = {
     pattern: 'ORD-{date}-{random}',
     example: {},
     tokens: {},
+  },
+  /**
+   * Delivery notes per warehouse: `DN-WH1-2026-00042`. Add
+   * `scope: (values) => `${values.warehouse}-${values.year}`` for one counter per warehouse and year.
+   */
+  deliveryNote: {
+    description:
+      'Delivery note numbers per warehouse, e.g. DN-WH1-2026-00042. Add scope: (values) => `${values.warehouse}-${values.year}` for one counter per warehouse and year.',
+    pattern: 'DN-{warehouse}-{year}-{seq:5}',
+    example: { warehouse: 'WH1' },
+    tokens: {
+      warehouse: codeToken('Warehouse or branch code; upper-cased, other characters become "-".'),
+    },
+  },
+  /**
+   * Credit note numbers: `CN-2026-00042`. A sequence of their own, separate from invoice numbers, so a correction
+   * never consumes or reuses one. Add `scope: (values) => String(values.year)` to start at 1 every year.
+   */
+  creditNote: {
+    description:
+      'Credit note numbers, e.g. CN-2026-00042, in a sequence separate from invoice numbers. Add scope: (values) => String(values.year) to start at 1 every year.',
+    pattern: 'CN-{year}-{seq:5}',
+    example: {},
+    tokens: {},
+  },
+  /**
+   * Customer numbers by segment: `CUST-B2B-000042`. No year, so a number stays stable; add
+   * `scope: (values) => String(values.segment)` for one counter per segment.
+   */
+  customer: {
+    description:
+      'Customer numbers by segment, e.g. CUST-B2B-000042. Add scope: (values) => String(values.segment) for one counter per segment.',
+    pattern: 'CUST-{segment}-{seq:6}',
+    example: { segment: 'B2B' },
+    tokens: {
+      segment: codeToken('Customer segment such as B2B or RETAIL; upper-cased, other characters become "-".'),
+    },
+  },
+  /**
+   * Ticket references by queue: `TKT-SUPPORT-00042`. Add `scope: (values) => String(values.queue)` for one counter
+   * per queue.
+   */
+  ticket: {
+    description:
+      'Ticket references by queue, e.g. TKT-SUPPORT-00042. Add scope: (values) => String(values.queue) for one counter per queue.',
+    pattern: 'TKT-{queue}-{seq:5}',
+    example: { queue: 'SUPPORT' },
+    tokens: {
+      queue: codeToken('Queue code such as SUPPORT; upper-cased, other characters become "-".'),
+    },
   },
 } satisfies Record<string, PatternPreset>;
 

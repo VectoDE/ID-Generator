@@ -191,8 +191,34 @@ describe('parse and inspect', () => {
 
 describe('listings', () => {
   it('lists presets and tokens', async () => {
-    expect((await run('presets')).lines).toContain('club: {club}#{role}/{area}-{year}');
+    const lines = (await run('presets')).lines;
+    expect(lines).toContain('club: {club}#{role}/{area}-{year}');
+    expect(lines).toContain('deliveryNote: DN-{warehouse}-{year}-{seq:5}');
+    expect(lines).toContain('creditNote: CN-{year}-{seq:5}');
+    expect(lines).toContain('customer: CUST-{segment}-{seq:6}');
+    expect(lines).toContain('ticket: TKT-{queue}-{seq:5}');
     const tokens = await run('tokens', '-f', 'json');
     expect(Object.keys(JSON.parse(tokens.stdout) as object)).toContain('{seq}');
+  });
+
+  it('fills and parses the business document presets', async () => {
+    const year = new Date().getUTCFullYear();
+    expect((await run('pattern', '--preset', 'deliveryNote', '--set', 'warehouse=wh1', '--memory')).stdout).toBe(
+      `DN-WH1-${year}-00001\n`
+    );
+    expect((await run('pattern', '--preset', 'creditNote', '--memory')).stdout).toBe(`CN-${year}-00001\n`);
+    expect((await run('pattern', '--preset', 'customer', '--set', 'segment=b2b', '--memory')).stdout).toBe(
+      'CUST-B2B-000001\n'
+    );
+    expect((await run('pattern', '--preset', 'ticket', '--set', 'queue=support', '--memory')).stdout).toBe(
+      'TKT-SUPPORT-00001\n'
+    );
+    expect((await run('parse', 'TKT-SUPPORT-00042', '--preset', 'ticket')).lines).toEqual([
+      'queue: SUPPORT',
+      'seq: 00042',
+    ]);
+    expect(await run('pattern', '--preset', 'ticket', '--set', 'queue=--', '--memory')).toMatchObject({
+      code: EXIT.failure,
+    });
   });
 });
