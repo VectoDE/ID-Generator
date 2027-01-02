@@ -2,9 +2,9 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-import { ConfigurationError, ValidationError, assertInteger } from '../errors.js';
+import { ConfigurationError, IdGeneratorError, ValidationError, assertInteger } from '../errors.js';
 import { MemorySequenceStore } from '../stores/memory.js';
-import type { SequenceStore } from '../stores/types.js';
+import { MAX_BATCH_COUNT, type SequenceStore } from '../stores/types.js';
 import { parsePattern, tokenNames, type Segment } from './parser.js';
 import { escapeRegExp } from './regex.js';
 import {
@@ -68,7 +68,13 @@ export interface PatternGenerator {
   readonly tokens: readonly TokenInfo[];
   /** Builds one ID. Takes the next sequence number only when the rest of the ID, transform and length are valid. */
   generate(values?: TokenValues): Promise<string>;
-  /** Builds several IDs one after another: `count` IDs from the same values, or one per entry. */
+  /**
+   * Builds several IDs: `count` IDs from the same values, or one per entry, in input order. Every entry is validated
+   * before any sequence number is taken, so a rejected entry uses up no numbers at all. With `{seq}` in the pattern
+   * the numbers of each scope are taken in one store call when the store implements `nextBatch`, and with repeated
+   * `next()` calls otherwise. Patterns with custom computed tokens or function defaults before `{seq}` keep
+   * one-by-one generation, exactly as repeated `generate()` calls.
+   */
   generateMany(input: number | readonly TokenValues[], values?: TokenValues): Promise<string[]>;
   /** Shows what `generate()` would produce, per token, without using up a sequence number. */
   preview(values?: TokenValues): Promise<PreviewResult>;
@@ -208,60 +214,64 @@ export const createPatternGenerator = (options: PatternGeneratorOptions): Patter
   const earlySegments = uniqueSegments.filter((segment) => !isLate(segment));
   const lateSegments = uniqueSegments.filter((segment) => isLate(segment));
 
+  // What the scope function sees: the values passed in, overridden by the resolved (normalized, defaulted) text
+  // of every token resolved so far, so " ops " and "OPS" share one counter. Object.fromEntries keeps "__proto__"
+  // an ordinary key.
+  const resolvedValues = (values: TokenValues, results: Map<string, string>): TokenValues => {
+    const resolved = new Map<string, string>();
+    for (const segment of earlySegments) {
+      const text = results.get(segmentKey(segment));
+      if (text !== undefined && !resolved.has(segment.name)) {
+        resolved.set(segment.name, text);
+      }
+    }
+    return Object.fromEntries([...Object.entries(values), ...resolved]);
+  };
+
+  // One number per ID: the first call reads it, later calls within the same ID get the same promise.
+  const sequenceSource = (values: TokenValues, results: Map<string, string>, peek: boolean) => {
+    let value: Promise<number> | undefined;
+    return () => {
+      value ??= Promise.resolve().then(() => {
+        const scope = scopeFor(resolvedValues(values, results));
+        return peek ? store.peek(scope) : store.next(scope);
+      });
+      return value;
+    };
+  };
+
+  const runSegment = async (
+    segment: TokenSegment,
+    values: TokenValues,
+    date: Date,
+    target: Map<string, string>,
+    sequence: () => Promise<number>,
+    errors?: Map<string, string>
+  ): Promise<void> => {
+    const { definition, isValid } = tokens.get(segment.name)!;
+    const context: TokenContext = { arg: segment.arg, values, date, utc, sequence };
+    try {
+      target.set(
+        segmentKey(segment),
+        isComputedToken(definition)
+          ? await definition.resolve(context)
+          : resolveValueToken(segment.name, definition, isValid, context)
+      );
+    } catch (error) {
+      if (errors === undefined) {
+        throw error;
+      }
+      errors.set(segment.name, error instanceof Error ? error.message : String(error));
+    }
+  };
+
   const resolveSegments = async (values: TokenValues, preview: boolean) => {
     const date = now();
     const results = new Map<string, string>();
     const errors = new Map<string, string>();
-
-    // What the scope function sees: the values passed in, overridden by the resolved (normalized, defaulted) text
-    // of every token resolved so far, so " ops " and "OPS" share one counter. Object.fromEntries keeps "__proto__"
-    // an ordinary key.
-    const resolvedValues = (): TokenValues => {
-      const resolved = new Map<string, string>();
-      for (const segment of earlySegments) {
-        const text = results.get(segmentKey(segment));
-        if (text !== undefined && !resolved.has(segment.name)) {
-          resolved.set(segment.name, text);
-        }
-      }
-      return Object.fromEntries([...Object.entries(values), ...resolved]);
-    };
-
-    // One number per ID: the first call reads it, later calls within the same ID get the same promise.
-    const sequenceSource = (peek: boolean) => {
-      let value: Promise<number> | undefined;
-      return () => {
-        value ??= Promise.resolve().then(() => {
-          const scope = scopeFor(resolvedValues());
-          return peek ? store.peek(scope) : store.next(scope);
-        });
-        return value;
-      };
-    };
-
-    const run = async (
-      segment: TokenSegment,
-      target: Map<string, string>,
-      sequence: () => Promise<number>
-    ): Promise<void> => {
-      const { definition, isValid } = tokens.get(segment.name)!;
-      const context: TokenContext = { arg: segment.arg, values, date, utc, sequence };
-      try {
-        target.set(
-          segmentKey(segment),
-          isComputedToken(definition)
-            ? await definition.resolve(context)
-            : resolveValueToken(segment.name, definition, isValid, context)
-        );
-      } catch (error) {
-        if (!preview) {
-          throw error;
-        }
-        errors.set(segment.name, error instanceof Error ? error.message : String(error));
-      }
-    };
-
-    const peekSequence = sequenceSource(true);
+    const peekSequence = sequenceSource(values, results, true);
+    const run = (segment: TokenSegment, target: Map<string, string>, sequence: () => Promise<number>) =>
+      runSegment(segment, values, date, target, sequence, preview ? errors : undefined);
     await Promise.all(earlySegments.map((segment) => run(segment, results, peekSequence)));
     if (preview) {
       await Promise.all(lateSegments.map((segment) => run(segment, results, peekSequence)));
@@ -273,7 +283,7 @@ export const createPatternGenerator = (options: PatternGeneratorOptions): Patter
       const trial = new Map(results);
       await Promise.all(lateSegments.map((segment) => run(segment, trial, peekSequence)));
       assemble(trial, values);
-      const nextSequence = sequenceSource(false);
+      const nextSequence = sequenceSource(values, results, false);
       await Promise.all(lateSegments.map((segment) => run(segment, results, nextSequence)));
     }
     return { results, errors };
@@ -306,6 +316,126 @@ export const createPatternGenerator = (options: PatternGeneratorOptions): Patter
     assertValues(values);
     const { results } = await resolveSegments(values, false);
     return assemble(results, values);
+  };
+
+  // A batch validates every entry before it takes any number, then takes the numbers of each scope in one store
+  // call. That is only safe when no early token can observe the sequence: built-in tokens never do (only the late
+  // {seq} reads it), and a value token only could through a function default. Patterns with custom computed tokens
+  // or function defaults before {seq} keep the one-by-one path of generate(), with its exact semantics.
+  const batchable =
+    lateSegments.length > 0 &&
+    earlySegments.every((segment) => {
+      const token = tokens.get(segment.name)!;
+      return isComputedToken(token.definition) ? token.builtIn : typeof token.definition.default !== 'function';
+    });
+
+  // Takes `count` numbers of one scope: one nextBatch call when the store offers it, repeated next() calls when it
+  // does not. Counts above the batch cap (only reachable through an array longer than the cap) go in chunks.
+  const takeBatch = async (scope: string, count: number): Promise<number[]> => {
+    if (typeof store.nextBatch !== 'function') {
+      const numbers: number[] = [];
+      for (let index = 0; index < count; index += 1) {
+        numbers.push(await store.next(scope));
+      }
+      return numbers;
+    }
+    const numbers: number[] = [];
+    for (let taken = 0; taken < count; taken += MAX_BATCH_COUNT) {
+      const chunk = Math.min(MAX_BATCH_COUNT, count - taken);
+      const batch = await store.nextBatch(scope, chunk);
+      if (
+        !Array.isArray(batch) ||
+        batch.length !== chunk ||
+        batch.some((value) => !Number.isSafeInteger(value) || value < 0)
+      ) {
+        throw new IdGeneratorError(
+          'INVALID_VALUE',
+          `The sequence store returned ${Array.isArray(batch) ? batch.length : 'no'} numbers for a batch of ${chunk}.`,
+          { scope, count: chunk }
+        );
+      }
+      numbers.push(...batch);
+    }
+    return numbers;
+  };
+
+  interface PreparedEntry {
+    values: TokenValues;
+    date: Date;
+    results: Map<string, string>;
+    scope: string | undefined;
+    predicted: Promise<number> | undefined;
+    allocated: number | undefined;
+  }
+
+  const generateManyBatch = async (list: readonly TokenValues[]): Promise<string[]> => {
+    // Entries that need a number, grouped by scope in order of first appearance.
+    const groups = new Map<string, { peek: Promise<number>; entries: PreparedEntry[] }>();
+    const prepared: PreparedEntry[] = [];
+    for (const values of list) {
+      assertValues(values);
+      const date = now();
+      const results = new Map<string, string>();
+      await Promise.all(
+        earlySegments.map((segment) =>
+          runSegment(segment, values, date, results, sequenceSource(values, results, true))
+        )
+      );
+      const entry: PreparedEntry = {
+        values,
+        date,
+        results,
+        scope: undefined,
+        predicted: undefined,
+        allocated: undefined,
+      };
+      // Dry run of the late tokens with the number this entry would get: peek of its scope plus its place in the
+      // group. Transform and maxLength are checked on that text, so a rejected entry fails here, before any number
+      // of the whole batch is taken. Registering the entry happens synchronously on the first sequence() call.
+      const predictedSequence = (): Promise<number> => {
+        entry.predicted ??= (async () => {
+          const scope = scopeFor(resolvedValues(values, results));
+          entry.scope = scope;
+          let group = groups.get(scope);
+          if (group === undefined) {
+            group = { peek: Promise.resolve().then(() => store.peek(scope)), entries: [] };
+            groups.set(scope, group);
+          }
+          const offset = group.entries.length;
+          group.entries.push(entry);
+          return (await group.peek) + offset;
+        })();
+        return entry.predicted;
+      };
+      const trial = new Map(results);
+      await Promise.all(lateSegments.map((segment) => runSegment(segment, values, date, trial, predictedSequence)));
+      assemble(trial, values);
+      prepared.push(entry);
+    }
+    // A batch that would run past the end of a counter fails before it takes numbers from any scope.
+    for (const [scope, group] of groups) {
+      if (group.entries.length > Number.MAX_SAFE_INTEGER - (await group.peek) + 1) {
+        throw new IdGeneratorError('SEQUENCE_OVERFLOW', `The sequence "${scope}" reached Number.MAX_SAFE_INTEGER.`);
+      }
+    }
+    for (const [scope, group] of groups) {
+      const numbers = await takeBatch(scope, group.entries.length);
+      group.entries.forEach((entry, index) => {
+        entry.allocated = numbers[index];
+      });
+    }
+    const ids: string[] = [];
+    for (const entry of prepared) {
+      // A late token that only asks for its number now (it did not in the dry run) takes one the ordinary way.
+      const sequence = sequenceSource(entry.values, entry.results, false);
+      const allocatedSequence = (): Promise<number> =>
+        entry.allocated === undefined ? sequence() : Promise.resolve(entry.allocated);
+      await Promise.all(
+        lateSegments.map((segment) => runSegment(segment, entry.values, entry.date, entry.results, allocatedSequence))
+      );
+      ids.push(assemble(entry.results, entry.values));
+    }
+    return ids;
   };
 
   // Built lazily: patterns that are only generated never pay for the regular expression.
@@ -364,12 +494,15 @@ export const createPatternGenerator = (options: PatternGeneratorOptions): Patter
     async generateMany(input, values = {}) {
       const raw: unknown =
         typeof input === 'number'
-          ? Array.from({ length: assertInteger('count', input, 0, 1_000_000) }, () => values)
+          ? Array.from({ length: assertInteger('count', input, 0, MAX_BATCH_COUNT) }, () => values)
           : input;
       if (!Array.isArray(raw)) {
         throw new ValidationError('INVALID_VALUE', 'generateMany needs a count or an array of values.');
       }
       const list = raw as readonly TokenValues[];
+      if (batchable && list.length > 0) {
+        return generateManyBatch(list);
+      }
       // One after another, so sequence numbers follow the order of the input.
       return list.reduce<Promise<string[]>>(async (previous, entry) => {
         const ids = await previous;

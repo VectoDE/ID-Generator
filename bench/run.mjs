@@ -47,11 +47,12 @@ const sequence = (items, step) =>
   items.reduce(async (previous, item) => [...(await previous), await step(item)], Promise.resolve([]));
 
 // Median of several rounds after a warm-up round, which is less sensitive to background load than one long run.
-const measure = async (task, batch = 1000) => {
+// `idsPerTask` is more than 1 for a task that builds several IDs at once, so the result stays IDs per second.
+const measure = async (task, batch = 1000, idsPerTask = 1) => {
   const isAsync = task() instanceof Promise;
   const [, ...results] = await sequence(Array.from({ length: ROUNDS + 1 }), () => round(task, batch, isAsync));
   const median = results.toSorted((a, b) => a - b)[Math.floor(ROUNDS / 2)] ?? 0;
-  return Math.round(median);
+  return Math.round(median * idsPerTask);
 };
 
 const snowflake = createSnowflake();
@@ -71,12 +72,14 @@ const cases = [
   ['pattern INV-{year}-{seq:5}, memory store', () => invoices.generate()],
   ['pattern club preset', () => club.generate(clubValues)],
   ['pattern INV-{year}-{seq:5}, file store', () => fileInvoices.generate(), 20],
+  // One lock and one atomic file replace for all 100 numbers, instead of one per ID above.
+  ['pattern INV-{year}-{seq:5}, file store, generateMany(100)', () => fileInvoices.generateMany(100), 2, 100],
 ];
 
 console.log(`Node ${process.version} on ${process.platform}/${process.arch}\n`);
-const rows = await sequence(cases, async ([name, task, batch]) => ({
+const rows = await sequence(cases, async ([name, task, batch, idsPerTask]) => ({
   generator: name,
-  'ops/s': (await measure(task, batch)).toLocaleString('en-US'),
+  'ops/s': (await measure(task, batch, idsPerTask)).toLocaleString('en-US'),
 }));
 console.table(rows);
 await rm(statePath, { force: true });
