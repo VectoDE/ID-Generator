@@ -28,27 +28,27 @@ const failsCleanly = (action: () => unknown): boolean => {
 };
 
 describe('fuzzed input', () => {
-  it('parsePattern accepts or rejects any text with its own errors', () => {
-    fc.assert(
+  it('parsePattern accepts or rejects any text with its own errors', async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 200 }), (pattern) => {
         expect(failsCleanly(() => parsePattern(pattern))).toBe(true);
       })
     );
   });
 
-  it('inspectId describes any text without throwing', () => {
-    fc.assert(
+  it('inspectId describes any text without throwing', async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 100 }), (value) => {
         expect(['uuid', 'ulid', 'unknown']).toContain(inspectId(value).type);
       })
     );
   });
 
-  it('date formats are accepted or rejected, never crash', () => {
+  it('date formats are accepted or rejected, never crash', async () => {
     const format = fc.string({
       unit: fc.constantFrom('YYYY', 'YY', 'MM', 'DD', 'HH', 'mm', 'ss', 'SSS', 'Y', 'Q', '-', '/'),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(format, (value) => {
         expect(failsCleanly(() => assertDateFormat(value))).toBe(true);
       })
@@ -57,12 +57,12 @@ describe('fuzzed input', () => {
 });
 
 describe('round trips', () => {
-  it('a formatted date matches the matcher of its format', () => {
+  it('a formatted date matches the matcher of its format', async () => {
     const format = fc
       .array(fc.constantFrom('YYYY', 'YY', 'MM', 'DD', 'HH', 'mm', 'ss', 'SSS', '-', '.', ' '), { minLength: 1 })
       .map((parts) => parts.join(''));
     const date = fc.date({ min: new Date(0), max: new Date(Date.UTC(9999, 11, 31)), noInvalidDate: true });
-    fc.assert(
+    await fc.assert(
       fc.property(format, date, (value, moment) => {
         expect(formatDate(moment, value, true)).toMatch(new RegExp(`^${dateFormatMatcher(value)}$`));
       })
@@ -71,7 +71,7 @@ describe('round trips', () => {
 
   it('a generated ID parses back to its sequence number', async () => {
     await fc.assert(
-      fc.asyncProperty(fc.integer({ min: 0, max: 99_999 }), async (start) => {
+      fc.property(fc.integer({ min: 0, max: 99_999 }), async (start) => {
         const generator = createPatternGenerator({
           pattern: 'INV-{year}-{seq:5}',
           store: new MemorySequenceStore({ start }),
@@ -84,8 +84,8 @@ describe('round trips', () => {
     );
   });
 
-  it('a ULID keeps its timestamp', () => {
-    fc.assert(
+  it('a ULID keeps its timestamp', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: MAX_ULID_TIME }), (time) => {
         const id = createUlid()(time);
         expect(isUlid(id)).toBe(true);
@@ -94,8 +94,8 @@ describe('round trips', () => {
     );
   });
 
-  it('a UUID v7 keeps its timestamp', () => {
-    fc.assert(
+  it('a UUID v7 keeps its timestamp', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: MAX_ULID_TIME }), (time) => {
         const id = createUuidV7({ now: () => time })();
         expect(isUuid(id, 7)).toBe(true);
@@ -104,12 +104,12 @@ describe('round trips', () => {
     );
   });
 
-  it('custom alphabets only use their characters', () => {
+  it('custom alphabets only use their characters', async () => {
     const alphabet = fc.uniqueArray(fc.constantFrom(...Array.from('abcdefghijklmnopqrstuvwxyz0123456789')), {
       minLength: 2,
       maxLength: 36,
     });
-    fc.assert(
+    await fc.assert(
       fc.property(alphabet, fc.integer({ min: 1, max: 64 }), (characters, size) => {
         const id = customAlphabet(characters.join(''))(size);
         expect(id).toHaveLength(size);
