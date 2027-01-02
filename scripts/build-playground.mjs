@@ -13,9 +13,19 @@ const serve = process.argv.includes('--serve');
 
 await rm(outdir, { recursive: true, force: true });
 await mkdir(outdir, { recursive: true });
-// _headers carries the security headers for Cloudflare Pages.
+// _headers carries the security headers for Cloudflare Pages; the rest are the page, its style and the files
+// crawlers and browsers ask for by name (robots, sitemap, social preview, icon and manifest).
 await Promise.all(
-  ['index.html', 'styles.css', '_headers'].map((file) => copyFile(`${root}${file}`, `${outdir}/${file}`))
+  [
+    'index.html',
+    'styles.css',
+    '_headers',
+    'robots.txt',
+    'sitemap.xml',
+    'og.svg',
+    'icon.svg',
+    'site.webmanifest',
+  ].map((file) => copyFile(`${root}${file}`, `${outdir}/${file}`))
 );
 
 const options = {
