@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- ci: verify the build attestation and the npm provenance in the release workflow (#44)
+
 ## [2.1.8] - 2027-01-02
 
 ### Changed
