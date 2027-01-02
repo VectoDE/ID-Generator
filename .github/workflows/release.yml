@@ -328,7 +328,7 @@ jobs:
       - name: Verify the npm provenance
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
-        run: |
+        run: | # zizmor: ignore[adhoc-packages] the exact version just published, in an empty project
           dir="$RUNNER_TEMP/verify-npm"
           mkdir -p "$dir" && cd "$dir"
           printf '{"name":"verify-npm","private":true}\n' > package.json
@@ -364,7 +364,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.prepare.outputs.version }}
           TARBALL: ${{ needs.package.outputs.tarball }}
-        run: |
+        run: | # zizmor: ignore[use-trusted-publishing] GitHub Packages does not support npm Trusted Publishing
           registry=https://npm.pkg.github.com
           if [ -n "$(npm view "@vectode/id-generator@$VERSION" version --registry "$registry" 2> /dev/null)" ]; then
             echo "@vectode/id-generator@$VERSION is already on GitHub Packages."
