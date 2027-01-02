@@ -199,7 +199,7 @@ describe('preview', () => {
     const preview = await create({
       pattern: '{a}-{b}',
       // A non-Error rejection, as third-party token code might produce.
-      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+      // oxlint-disable-next-line typescript/prefer-promise-reject-errors
       tokens: { b: { resolve: () => Promise.reject('boom') } },
     }).preview();
     expect(preview.id).toBeUndefined();
