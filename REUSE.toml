@@ -6,6 +6,7 @@ version = 1
 path = [
   "**/*.md",
   "**/*.json",
+  "docs/assets/*.svg",
   ".editorconfig",
   ".gitattributes",
   ".gitignore",
