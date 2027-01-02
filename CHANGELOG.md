@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.11] - 2027-01-02
+
 ### Changed
 
 - Releases are weekly (Mondays) and manual instead of after every merge to main
@@ -186,7 +188,8 @@ A rewrite, released on GitHub only. See "Upgrading from 1.x" in the README.
 
 First version, not published to npm.
 
-[Unreleased]: https://github.com/VectoDE/ID-Generator/compare/v2.1.10...HEAD
+[Unreleased]: https://github.com/VectoDE/ID-Generator/compare/v2.1.11...HEAD
+[2.1.11]: https://github.com/VectoDE/ID-Generator/compare/v2.1.10...v2.1.11
 [2.1.10]: https://github.com/VectoDE/ID-Generator/compare/v2.1.9...v2.1.10
 [2.1.9]: https://github.com/VectoDE/ID-Generator/compare/v2.1.8...v2.1.9
 [2.1.8]: https://github.com/VectoDE/ID-Generator/compare/v2.1.7...v2.1.8
