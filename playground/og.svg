@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="ID Generator playground">
+  <rect width="1200" height="630" fill="#10151d" />
+  <circle cx="1040" cy="90" r="260" fill="#2445c9" opacity="0.35" />
+  <circle cx="120" cy="580" r="200" fill="#a3337a" opacity="0.25" />
+  <rect x="96" y="96" width="96" height="96" rx="18" fill="#2445c9" />
+  <path d="M123 123v42M141 123h9a21 21 0 0 1 0 42h-9z" stroke="#ffffff" stroke-width="9" fill="none" />
+  <text x="96" y="310" font-family="system-ui, sans-serif" font-size="76" font-weight="700" fill="#e8edf4">ID Generator playground</text>
+  <text x="96" y="390" font-family="system-ui, sans-serif" font-size="40" fill="#a5b0c0">Build an ID, see where every character comes from.</text>
+  <text x="96" y="490" font-family="ui-monospace, monospace" font-size="36" fill="#8ea6ff">INV-{year}-{seq:5}  ·  UUID v7  ·  ULID  ·  NanoID</text>
+</svg>

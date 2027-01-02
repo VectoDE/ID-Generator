@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vectode-id-generator.pages.dev/sitemap.xml

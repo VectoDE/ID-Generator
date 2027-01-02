@@ -6,6 +6,7 @@ version = 1
 path = [
   "**/*.md",
   "**/*.json",
+  "docs/assets/*.svg",
   ".editorconfig",
   ".gitattributes",
   ".gitignore",
@@ -15,6 +16,11 @@ path = [
   ".prettierrc",
   ".github/CODEOWNERS",
   ".github/allowed_signers",
+  "playground/robots.txt",
+  "playground/sitemap.xml",
+  "playground/og.svg",
+  "playground/icon.svg",
+  "playground/site.webmanifest",
 ]
 SPDX-FileCopyrightText = "2024 Vecto <https://github.com/VectoDE>"
 SPDX-License-Identifier = "BSD-3-Clause"
