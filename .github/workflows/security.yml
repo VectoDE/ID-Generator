@@ -72,7 +72,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-
   workflow-audit:
     name: Workflow audit (zizmor)
     runs-on: ubuntu-latest
