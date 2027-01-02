@@ -71,13 +71,22 @@ CI enforces all of these; `npm run check` runs the same checks locally.
 ## Commits and pull requests
 
 - Write commit messages in English, imperative mood, and explain why: `Keep seq unused when a value fails`.
-- Sign off every commit (`git commit -s`). The sign-off certifies the
+- Sign off every commit exactly once (`git commit -s`); never add a second `Signed-off-by` line by hand. The sign-off certifies the
   [Developer Certificate of Origin](https://developercertificate.org/): you wrote the change or have the right to
-  submit it under the project's license. A check on every pull request rejects commits without a matching
-  `Signed-off-by` line.
+  submit it under the project's license. A required check on every pull request rejects commits with zero or
+  duplicate sign-offs, or one that does not match the commit author. GitHub adds the sign-off automatically to
+  commits made in its web editor ("Require contributors to sign off on web-based commits" is on), and the
+  squash-merge message defaults to the pull-request title only, so a web squash merge carries exactly one
+  sign-off instead of copying the trailers of every squashed commit. That is the limit of GitHub's automation:
+  it cannot add or deduplicate a sign-off on commits pushed from a local clone or created through the API, so
+  those must be created once with `git commit -s` (or amended once) before pushing.
 - One topic per pull request. Fill in the template.
 - The package has no runtime dependencies. Keep it that way unless there is a strong reason.
-- CI must be green before review.
+- CI must be green before review. A pull request from someone other than the maintainer is merged to `main` only
+  after the required checks pass, the maintainer (code owner) has approved the review, and the required checks
+  pass again on the approved head; the `main` ruleset requires one code-owner approval, approval of the most
+  recent push, resolved conversations and the required status checks. The maintainer's own pull requests use
+  the ruleset's pull-request-only admin bypass for the approval requirement, with the same required checks.
 
 ## Code review
 

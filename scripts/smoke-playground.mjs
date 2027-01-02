@@ -159,7 +159,7 @@ try {
     const waitFor = async (label, condition) => {
       const deadline = Date.now() + 10000;
       while (!condition()) {
-        if (Date.now() > deadline) throw new Error('timed out waiting for ' + label);
+        if (Date.now() > deadline) throw new Error('timed out waiting for ' + label + '; preview=' + preview() + '; history=' + byId('history')?.textContent + '; error=' + byId('error')?.textContent);
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
     };
@@ -184,6 +184,7 @@ try {
     await selectPreset('invoice', 'INV-');
     await waitFor('invoice preview', () => /^INV-\\d{4}-00001$/.test(preview()));
     out.invoicePreview = preview();
+    await waitFor('invoice generate enabled', () => !byId('generate').disabled);
     byId('generate').click();
     await waitFor('invoice history', () => byId('history').firstElementChild?.textContent === out.invoicePreview);
     await waitFor('invoice next preview', () => /^INV-\\d{4}-00002$/.test(preview()));
