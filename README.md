@@ -34,6 +34,7 @@ invoices.parse('INV-2026-00042'); // { year: '2026', seq: '00042' }
 - [Runtimes](#runtimes)
 - [Performance](#performance)
 - [Upgrading from 1.x](#upgrading-from-1x)
+- [Project](#project)
 
 ## Install
 
@@ -346,14 +347,21 @@ preset.
 | CLI `--config file.json`                         | Removed; use the API for stored configurations             |
 | Node.js 18                                       | Node.js 22                                                 |
 
-## Contributing and security
+## Project
 
-See [CONTRIBUTING](.github/CONTRIBUTING.md). Report vulnerabilities privately as described in the
-[security policy](.github/SECURITY.md), which also explains how to verify a release. Questions go to
-[Discussions](https://github.com/VectoDE/ID-Generator/discussions).
+- **Try it:** the [playground](https://vectode-id-generator.pages.dev/) runs the library in your browser.
+- **Package:** [`@vectode/id-generator` on npm](https://www.npmjs.com/package/@vectode/id-generator).
+- **Changes:** [changelog](CHANGELOG.md) and [releases](https://github.com/VectoDE/ID-Generator/releases).
+- **Plans:** [roadmap](docs/ROADMAP.md). Plans change; issues and the changelog show the current state.
+- **Help:** [support](.github/SUPPORT.md) explains where questions, bugs and ideas belong.
+- **Contributing:** see [CONTRIBUTING](.github/CONTRIBUTING.md) and the
+  [code of conduct](.github/CODE_OF_CONDUCT.md).
+- **Security:** report vulnerabilities privately as described in the [security policy](.github/SECURITY.md),
+  which also explains how to verify a release. Never post a vulnerability in a public issue.
+- **Questions and ideas:** [Discussions](https://github.com/VectoDE/ID-Generator/discussions).
 
 More about the project: [architecture](docs/ARCHITECTURE.md), [security assurance case](docs/ASSURANCE.md),
-[roadmap](docs/ROADMAP.md) and [governance](.github/GOVERNANCE.md).
+[governance](.github/GOVERNANCE.md) and the prepared, unpublished [marketing material](docs/MARKETING.md).
 
 ## License
 

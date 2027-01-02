@@ -1,0 +1,17 @@
+<!-- SPDX-FileCopyrightText: 2024 Vecto <https://github.com/VectoDE> -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img"
+  aria-label="ID Generator - IDs from your own patterns, plus UUID v4/v7, ULID, NanoID and Snowflake">
+  <rect width="1280" height="640" fill="#0b1220"/>
+  <rect x="72" y="72" width="1136" height="496" rx="28" fill="#111c30" stroke="#2b3f5f"/>
+  <text x="120" y="190" font-family="Segoe UI, Arial, sans-serif" font-size="84" font-weight="700"
+    fill="#ffffff">ID Generator</text>
+  <text x="120" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="40" fill="#b9c8e2">
+    IDs from your own patterns</text>
+  <text x="120" y="372" font-family="Consolas, Menlo, monospace" font-size="52" fill="#7dd3fc">
+    INV-2026-00042</text>
+  <text x="120" y="462" font-family="Segoe UI, Arial, sans-serif" font-size="34" fill="#e5edf9">
+    UUID v4/v7 &#183; ULID &#183; NanoID &#183; Snowflake</text>
+  <text x="120" y="522" font-family="Segoe UI, Arial, sans-serif" font-size="30" fill="#93a7c4">
+    TypeScript &#183; no runtime dependencies &#183; Node, browsers, Deno, Bun</text>
+</svg>

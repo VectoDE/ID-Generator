@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Prepared open-source presentation material in `docs/MARKETING.md` with a social preview source image;
+  nothing was published outside this repository
+
 ### Changed
 
 - TypeScript 7.1.2 is now the `typescript` version (the `typescript-7` alias is gone). Type-aware linting
