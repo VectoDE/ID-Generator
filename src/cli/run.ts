@@ -139,7 +139,7 @@ const presetOf = (name: string | undefined) => {
 };
 
 const valuesOf = (options: Options): Record<string, string> => {
-  const values: Record<string, string> = Object.create(null) as Record<string, string>;
+  const values = Object.create(null) as Record<string, string>;
   for (const entry of options.set ?? []) {
     const separator = entry.indexOf('=');
     if (separator < 1) {

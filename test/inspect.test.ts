@@ -26,7 +26,7 @@ describe('inspectId', () => {
 
   it('returns unknown for anything else', () => {
     expect(inspectId('INV-2026-00001')).toEqual({ type: 'unknown' });
-    expect(inspectId(42 as unknown as string)).toEqual({ type: 'unknown' });
+    expect(inspectId(42)).toEqual({ type: 'unknown' });
   });
 });
 
