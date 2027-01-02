@@ -66,6 +66,7 @@ used as secrets; the README and the security policy say so.
 
 - Tests and coverage: `npm run test:coverage` (thresholds in `vitest.config.ts`), property-based fuzzing in
   `test/properties.test.ts`, lock races in `test/file-lock.test.ts`.
-- Static analysis: CodeQL and SonarQube Cloud on every pull request, ESLint with `--max-warnings 0`.
+- Static analysis: type-aware Oxlint (tsgolint) for TypeScript and ESLint for JavaScript. Both reject warnings.
+  CodeQL runs in GitHub Actions. SonarQube Cloud reports a separate quality gate.
 - Supply chain: [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/VectoDE/ID-Generator), pinned
   actions, provenance on npm, [OpenSSF Best Practices](https://www.bestpractices.dev/projects/15415).

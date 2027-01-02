@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Corrected the static analysis and TypeScript checks listed in the assurance case and architecture guide (#98).
+
 ### Added
 
 - Prepared open-source presentation material in `docs/MARKETING.md` with a social preview source image;
